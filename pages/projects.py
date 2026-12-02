@@ -2,6 +2,18 @@ import streamlit as st
 
 from common import ASSETS, figure, first_existing, footer, meta, sheet
 
+
+
+def framed(filename, caption=None):
+    """Photo in a thin black frame, like the headshot on Home (skipped if missing)."""
+    if not (ASSETS / filename).exists():
+        return
+    with st.container(border=True):
+        st.image(str(ASSETS / filename), width="stretch")
+        if caption:
+            st.markdown(f'<div class="caption">{caption}</div>', unsafe_allow_html=True)
+
+
 sheet(4, "Projects")
 st.write(
     "A running record of what I've built and researched. This page grows as I do. "
@@ -12,9 +24,9 @@ st.write(
 st.markdown("## Discovery Project: Wi-Fi E-Ink Desk Calendar")
 meta("ECE Discovery Studio · Fall 2026 · Complete · Raspberry Pi Pico WH · MicroPython · Google Apps Script")
 
-intro_photo, intro_text = st.columns([2, 3])
+intro_photo, intro_text = st.columns([2, 3], gap="large")
 with intro_photo:
-    figure("discovery.jpg", "The finished display in its printed stand, showing my real Canvas deadlines")
+    framed("discovery.jpg", "The finished display in its printed stand, showing my real Canvas deadlines")
 with intro_text:
     st.write(
         "I built a small desk display that shows my day at a glance: the date, my next class or "
@@ -22,16 +34,16 @@ with intro_text:
         "on a Raspberry Pi Pico WH with a 4.2-inch e-ink screen, pulls live data over Wi-Fi, and "
         "keeps its image even with no power, so it looks like a piece of paper sitting on my desk."
     )
-
-st.markdown("### The Problem")
-st.write(
-    "My schedule lives in four places: Google Calendar, Canvas, Gmail, and a weather app. Checking "
-    "all of them meant picking up my phone, and picking up my phone usually meant getting "
-    "distracted. I wanted one thing on my desk I could glance at without unlocking anything. My "
-    "starting pitch was an e-ink calendar mounted on my wall that would show the date, my events, "
-    "and the temperature from a sensor, with buttons to flip between pages. I chose e-ink because "
-    "it is easy to read, uses almost no power between updates, and does not glow like another screen."
-)
+    st.markdown("### The Problem")
+    st.write(
+        "My schedule lives in four places: Google Calendar, Canvas, Gmail, and a weather app. "
+        "Checking all of them meant picking up my phone, and picking up my phone usually meant "
+        "getting distracted. I wanted one thing on my desk I could glance at without unlocking "
+        "anything. My starting pitch was an e-ink calendar mounted on my wall that would show the "
+        "date, my events, and the temperature from a sensor, with buttons to flip between pages. "
+        "I chose e-ink because it is easy to read, uses almost no power between updates, and does "
+        "not glow like another screen."
+    )
 
 st.markdown("### The Process")
 st.write(
@@ -55,7 +67,7 @@ st.write(
     "about 200 KB of free RAM) and keeps my login tokens off the device. Since the display lives "
     "on my desk, I switched from battery to USB wall power, which also made a live clock possible."
 )
-hw_text, hw_photo = st.columns([3, 2])
+hw_text, hw_photo = st.columns([3, 2], gap="large")
 with hw_text:
     st.write(
         "**Enclosure.** I started with a stand from Printables made for Waveshare's standard 4.2-inch "
@@ -64,7 +76,7 @@ with hw_text:
         "in, plus a relief cut for the ribbon cable. That centered the board and left the buttons free."
     )
 with hw_photo:
-    figure("hardware.jpg", "Back of the Waveshare Pico-ePaper-4.2 with the Pico WH plugged in, above my remixed stand with its two standoff channels")
+    framed("hardware.jpg", "Back of the Waveshare Pico-ePaper-4.2 with the Pico WH plugged in, above my remixed stand with its two standoff channels")
 figure("fig_stand.png", "Fig. 3: my remix of a Printables stand, with standoff channels added")
 st.write(
     "**Pages and polish.** The two buttons on the board now flip between four pages: Home, Due "
@@ -78,7 +90,7 @@ present = [(f, c) for f, c in page_shots if (ASSETS / f).exists()]
 if present:
     for col, (f, c) in zip(st.columns(len(present)), present):
         with col:
-            figure(f, c)
+            framed(f, c)
 if (ASSETS / "discovery.mp4").exists():
     st.video(str(ASSETS / "discovery.mp4"))
 
