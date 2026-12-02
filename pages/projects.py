@@ -83,7 +83,7 @@ st.write(
     "refresh, which updates part of the screen in about 0.4 seconds without the full "
     "black-and-white flash."
 )
-page_shots = [("page_home.jpg", "Home"), ("page_due.jpg", "Due Soon"), ("page_weather.jpg", "Weather"), ("page_email.jpg", "Email")]
+page_shots = [("page_due.jpg", "Due Soon"), ("page_weather.jpg", "Weather"), ("page_email.jpg", "Email")]
 present = [(f, c) for f, c in page_shots if (ASSETS / f).exists()]
 if present:
     for col, (f, c) in zip(st.columns(len(present)), present):
