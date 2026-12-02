@@ -9,42 +9,129 @@ st.write(
 )
 
 # --- Featured: Discovery Project -------------------------------------------
-st.markdown("## Discovery Project: E-Ink Calendar & Weather Display")
-meta("ECE Discovery Studio · Fall 2026 · In progress")
+st.markdown("## Discovery Project: Wi-Fi E-Ink Desk Calendar")
+meta("ECE Discovery Studio · Fall 2026 · Complete · Raspberry Pi Pico WH · MicroPython · Google Apps Script")
+
+intro_photo, intro_text = st.columns([2, 3])
+with intro_photo:
+    figure("discovery.jpg", "The finished display in its printed stand, showing my real Canvas deadlines")
+with intro_text:
+    st.write(
+        "I built a small desk display that shows my day at a glance: the date, my next class or "
+        "event, assignments due soon from Canvas, the weather, and my unread email count. It runs "
+        "on a Raspberry Pi Pico WH with a 4.2-inch e-ink screen, pulls live data over Wi-Fi, and "
+        "keeps its image even with no power, so it looks like a piece of paper sitting on my desk."
+    )
 
 st.markdown("### The Problem")
 st.write(
-    "As a freshman juggling six classes, office hours, and club meetings, I found myself "
-    "constantly checking my phone just to see what was next, and getting pulled into "
-    "distractions every time. I wanted a way to see my day at a glance without picking up a "
-    "screen designed to keep my attention. My goal was a small desk display that shows my "
-    "calendar and the day's weather, runs for a long time on a single charge, and stays out of "
-    "the way."
+    "My schedule lives in four places: Google Calendar, Canvas, Gmail, and a weather app. Checking "
+    "all of them meant picking up my phone, and picking up my phone usually meant getting "
+    "distracted. I wanted one thing on my desk I could glance at without unlocking anything. My "
+    "starting pitch was an e-ink calendar mounted on my wall that would show the date, my events, "
+    "and the temperature from a sensor, with buttons to flip between pages. I chose e-ink because "
+    "it is easy to read, uses almost no power between updates, and does not glow like another screen."
 )
 
 st.markdown("### The Process")
 st.write(
-    "The key design decision was the display. I chose an e-ink screen, the same technology used "
-    "in e-readers, because it only uses power when the image changes. A calendar only needs to "
-    "refresh a few times a day, so e-ink lets the display run far longer on one battery than an "
-    "LCD ever could. It's also easy to read in any light and looks more like paper than a screen."
+    "**Hardware.** I picked the Raspberry Pi Pico WH because it has built-in Wi-Fi and "
+    "pre-soldered headers, and Waveshare's Pico e-Paper board plugs straight onto it with no "
+    "wiring. I set up MicroPython in Thonny, ran an LED blink test, then got Waveshare's demo "
+    "drawing on the panel."
 )
-figure("fig_eink_diagram.png", "Fig. 2: how data flows from the internet to the e-ink screen")
 st.write(
-    "The display is powered by a small, low-cost microcontroller that connects to the internet, "
-    "pulls in my calendar events and the local forecast, and draws them on the screen. Between "
-    "updates, the board is designed to sleep, using almost no power. The biggest engineering "
-    "trade-off has been balancing how often the screen updates against how long the battery "
-    "lasts: more frequent updates keep information fresh, but every refresh costs energy."
+    "**First version.** My first program connected to Wi-Fi, asked the Open-Meteo weather API for "
+    "the temperature and the date, drew the page into a 1-bit frame buffer, and refreshed the "
+    "screen. MicroPython only has a tiny 8x8 pixel font, so I wrote a function that scales each "
+    "character up pixel by pixel to make big, readable headlines. I also built a preview tool "
+    "that runs my display code on my laptop and saves a picture, so I could design layouts "
+    "without flashing the Pico every time."
 )
-figure("fig_tradeoff.png", "Fig. 3: the core trade-off, freshness vs. battery life")
+figure("fig_eink_diagram.png", "Fig. 2: how data flows from my accounts to the e-ink screen")
+st.write(
+    "**Backend.** Instead of making the Pico talk to five different services, I wrote a Google "
+    "Apps Script web app that gathers my Google Calendar events, Canvas assignments from the "
+    "course iCal feed, hourly weather, and my Gmail unread count, and returns one small JSON file. "
+    "The Pico makes a single request and just draws. This keeps memory use low (the Pico has "
+    "about 200 KB of free RAM) and keeps my login tokens off the device. Since the display lives "
+    "on my desk, I switched from battery to USB wall power, which also made a live clock possible."
+)
+st.write(
+    "**Enclosure.** I started with a stand from Printables made for Waveshare's standard 4.2-inch "
+    "module. It did not fit the Pico version: the side bars were 0.5 mm too long and covered both "
+    "buttons. I remixed it in CAD, adding two channels 84 mm apart so the board's standoffs slide "
+    "in, plus a relief cut for the ribbon cable. That centered the board and left the buttons free."
+)
+figure("fig_stand.png", "Fig. 3: my remix of a Printables stand, with standoff channels added")
+st.write(
+    "**Pages and polish.** The two buttons on the board now flip between four pages: Home, Due "
+    "Soon, Weather, and Email, with dots at the bottom showing which page you are on. The Weather "
+    "page has small animated icons and the Home page has a live clock. Both use e-ink partial "
+    "refresh, which updates part of the screen in about 0.4 seconds without the full "
+    "black-and-white flash."
+)
+page_shots = [("page_home.jpg", "Home"), ("page_due.jpg", "Due Soon"), ("page_weather.jpg", "Weather"), ("page_email.jpg", "Email")]
+present = [(f, c) for f, c in page_shots if (ASSETS / f).exists()]
+if present:
+    for col, (f, c) in zip(st.columns(len(present)), present):
+        with col:
+            figure(f, c)
+if (ASSETS / "discovery.mp4").exists():
+    st.video(str(ASSETS / "discovery.mp4"))
+
+st.markdown("### Successes and Failures")
+st.write("Plenty went wrong, and each problem taught me something.")
+st.markdown(
+    "- **The bigger screen came too late.** I wanted the 7.5-inch panel, but it would not arrive "
+    "until December 16. I switched to the 4.2-inch version and redesigned the layout for 400x300 pixels.\n"
+    "- **eduroam does not work.** The Pico cannot log in to an enterprise network, so I ran it "
+    "on a phone hotspot and planned to register the board on GTother.\n"
+    "- **The stand did not fit.** Measuring the board against Waveshare's drawings and remixing "
+    "the CAD fixed it.\n"
+    "- **Text overflowed.** Long event and assignment names ran off the screen, so I wrote a "
+    "fit-to-width layer that shrinks text first and then cuts it at a word.\n"
+    "- **Redirect bugs.** MicroPython's requests library crashed on the redirect Google uses for "
+    "Apps Script, so I wrote my own HTTPS client with raw sockets and SSL that follows redirects by hand.\n"
+    "- **Scope.** I cut the temperature sensor, the alarm buzzer, and battery power to finish on "
+    "time, and moved Spotify and Steam pages to a future roadmap."
+)
+st.write(
+    "The biggest success is that it works end to end: real data from my own accounts goes "
+    "through my backend, across Wi-Fi, onto a paper-like display that I actually use."
+)
 
 st.markdown("### The Outcome")
-build_photo = first_existing("discovery.jpg", "discovery.jpeg", "discovery.png")
-if build_photo:
-    st.image(str(ASSETS / build_photo), width="stretch")
-st.write("*In progress. This section will be updated with results and photos after the "
-         "Discovery Project Showcase.*")
+st.write(
+    "The finished calendar sits on my desk in its printed stand and runs from USB power. It shows "
+    "four pages of live information, switches pages with the board's buttons, and updates the "
+    "clock and weather icons without flashing. The code, CAD files, and photos are going into my "
+    "[GitHub](https://github.com/Rlong778)."
+)
+
+st.markdown("### ECE Skills Gained")
+st.markdown(
+    "- **Embedded programming:** MicroPython on a microcontroller with tight RAM limits, driving a "
+    "display through a frame buffer, and reading hardware buttons.\n"
+    "- **Display hardware:** how e-ink full, fast, and partial refresh trade speed against "
+    "ghosting, and when to use each.\n"
+    "- **Networking:** Wi-Fi on a microcontroller, HTTPS, raw sockets, and how HTTP redirects really work.\n"
+    "- **System design:** splitting work between a cloud backend and a small device, and "
+    "designing a compact JSON format between them.\n"
+    "- **CAD and fabrication:** reading mechanical drawings, measuring tolerances, and remixing a "
+    "3D model to fit real hardware.\n"
+    "- **Debugging and scoping:** isolating problems one layer at a time, and cutting features to hit a deadline."
+)
+
+st.markdown("### Final Thoughts")
+st.write(
+    "This project was the first time I took something from an idea to an object I use every day. "
+    "It made me more interested in the computer engineering side of ECE, especially embedded "
+    "systems and where hardware meets software. I liked that every problem had a real cause I "
+    "could track down, whether it was a 0.5 mm part mismatch or a missing redirect header. I plan "
+    "to keep going: next I want a Spotify now-playing page, smoother fonts, a right-angle cable, "
+    "and a fully original enclosure designed in Fusion."
+)
 
 st.divider()
 
