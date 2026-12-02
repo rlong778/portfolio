@@ -67,16 +67,14 @@ st.write(
     "about 200 KB of free RAM) and keeps my login tokens off the device. Since the display lives "
     "on my desk, I switched from battery to USB wall power, which also made a live clock possible."
 )
-hw_text, hw_photo = st.columns([3, 2], gap="large")
-with hw_text:
-    st.write(
-        "**Enclosure.** I started with a stand from Printables made for Waveshare's standard 4.2-inch "
-        "module. It did not fit the Pico version: the side bars were 0.5 mm too long and covered both "
-        "buttons. I remixed it in CAD, adding two channels 84 mm apart so the board's standoffs slide "
-        "in, plus a relief cut for the ribbon cable. That centered the board and left the buttons free."
-    )
-with hw_photo:
-    framed("hardware.jpg", "Back of the Waveshare Pico-ePaper-4.2 with the Pico WH plugged in, above my remixed stand with its two standoff channels")
+st.write(
+    "**Enclosure.** I started with a stand from Printables made for Waveshare's standard 4.2-inch "
+    "module. It did not fit the Pico version: the side bars were 0.5 mm too long and covered both "
+    "buttons. I remixed it in CAD, adding two channels 84 mm apart so the board's standoffs slide "
+    "in, plus a relief cut for the ribbon cable. That centered the board and left the buttons free."
+)
+framed("hardware.jpg", "Back of the Waveshare Pico-ePaper-4.2 with the Pico WH plugged in, "
+       "next to my remixed stand with its two standoff channels")
 figure("fig_stand.png", "Fig. 3: my remix of a Printables stand, with standoff channels added")
 st.write(
     "**Pages and polish.** The two buttons on the board now flip between four pages: Home, Due "
