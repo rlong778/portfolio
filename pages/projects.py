@@ -44,9 +44,7 @@ st.write(
     "**First version.** My first program connected to Wi-Fi, asked the Open-Meteo weather API for "
     "the temperature and the date, drew the page into a 1-bit frame buffer, and refreshed the "
     "screen. MicroPython only has a tiny 8x8 pixel font, so I wrote a function that scales each "
-    "character up pixel by pixel to make big, readable headlines. I also built a preview tool "
-    "that runs my display code on my laptop and saves a picture, so I could design layouts "
-    "without flashing the Pico every time."
+    "character up pixel by pixel to make big, readable headlines."
 )
 figure("fig_eink_diagram.png", "Fig. 2: how data flows from my accounts to the e-ink screen")
 st.write(
